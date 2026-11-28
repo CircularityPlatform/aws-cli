@@ -198,6 +198,16 @@ credential daemon hasn't defined them yet:
   ``aws_home_region``, when Sign-In gives one (``next_home_region`` in the
   fake). The credential daemon doesn't return a home region yet, so the
   field's name is a working name.
+* An aws login ``credential/bootstrap`` provider takes ``prompt``, passed
+  on to Sign-In as the OIDC prompt; ``"create"`` (aws signup) opens account
+  creation, and the fake adds it to the authorize URL. Any other value is
+  refused with -32602. The field's name is a working name.
+* ``prompt`` applies to that one ``credential/bootstrap``. The credential
+  daemon never saves it with the credential, so ``credential/login`` and
+  renewals never open account creation again. (Assumed, to be confirmed.)
+* ``sts:GetCallerIdentity`` works for an account that was just created, so
+  the credential daemon can check and store the first sign-in to it, and
+  ``credential/get`` returns its credentials. (Assumed, to be confirmed.)
 * The credential daemon listens at its own ``credsd/credsd.sock`` paths,
   which the SDKs reach through a link at ``~/.aws/credential-daemon.sock``
   (SEP, Socket location). The fake listens wherever it's told, and
