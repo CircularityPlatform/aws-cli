@@ -193,6 +193,11 @@ credential daemon hasn't defined them yet:
   ``credential/bootstrap/respond`` answers with ``{"account_id"}`` and then
   ``{"role_name"}``. The result then names the account and role chosen, and the
   credential isn't bound to them.
+* An aws login ``credential/bootstrap`` result's ``identity`` has
+  ``home_region``, the account's home region from the ID token's
+  ``aws_home_region``, when Sign-In gives one (``next_home_region`` in the
+  fake). The credential daemon doesn't return a home region yet, so the
+  field's name is a working name.
 * The credential daemon listens at its own ``credsd/credsd.sock`` paths,
   which the SDKs reach through a link at ``~/.aws/credential-daemon.sock``
   (SEP, Socket location). The fake listens wherever it's told, and
@@ -648,6 +653,9 @@ class FakeCredentialDaemon(StoreMixin, SignInMixin, FaultsMixin):
         # What an SSO credential/logout reports SSO did (set_sso_logout).
         self._sso_logout = (SSO_LOGOUT_ENDED, _SESSION_END)
         self.next_principal = DEFAULT_PRINCIPAL
+        # The home region the next aws login sign-in's identity names, or
+        # None for none.
+        self.next_home_region = None
         self.iam_user_principal = DEFAULT_IAM_USER_PRINCIPAL
         self.roles = [dict(role) for role in DEFAULT_ROLES]
         # Every call, with secrets redacted, for tests to assert on.
@@ -740,6 +748,7 @@ class FakeCredentialDaemon(StoreMixin, SignInMixin, FaultsMixin):
             self._approvals.clear()
             self._sso_logout = (SSO_LOGOUT_ENDED, _SESSION_END)
             self.next_principal = DEFAULT_PRINCIPAL
+            self.next_home_region = None
             self.roles = [dict(role) for role in DEFAULT_ROLES]
             self.calls.clear()
 
