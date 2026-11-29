@@ -6,7 +6,7 @@ Before the credential daemon is installed, ``aws login`` says, in a
 terminal, how to install it when it writes a session to a file, and
 ``aws configure`` when it writes access keys to one::
 
-    note: this session is stored unencrypted in ~/.aws/login/cache. A
+    Note: this session is stored unencrypted in ~/.aws/login/cache. A
     developer preview of the AWS credential daemon is available (not for
     production use): aws configure credential-daemon install
 
@@ -138,7 +138,7 @@ def _print_install_hint(what, for_new_profiles=False):
         )
         offer = f'is {available} (not for production use): {INSTALL_COMMAND}'
     uni_print(
-        f'note: {what}. A developer preview of the AWS credential daemon '
+        f'Note: {what}. A developer preview of the AWS credential daemon '
         f'{offer}\n',
         sys.stderr,
     )

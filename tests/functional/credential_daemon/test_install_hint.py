@@ -45,7 +45,7 @@ ACCESS_KEY = 'AKIAIOSFODNN7EXAMPLE'
 SECRET_KEY = 'wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY'
 GLOBALS = Namespace(region=None, endpoint_url=None, verify_ssl=None)
 LOGIN_NOTE = (
-    'note: this session is stored unencrypted in ~/.aws/login/cache. A '
+    'Note: this session is stored unencrypted in ~/.aws/login/cache. A '
     'developer preview of the AWS credential daemon is available (not for '
     'production use): aws configure credential-daemon install\n'
 )
@@ -145,7 +145,7 @@ class TestShown:
 
 
 KEYS_NOTE = (
-    "note: the IAM access keys for 'ci' are stored unencrypted in "
+    "Note: the IAM access keys for 'ci' are stored unencrypted in "
     '~/.aws/credentials. A developer preview of the AWS credential daemon '
     'is available for new profiles (not for production use): aws configure '
     'credential-daemon install\n'
@@ -168,13 +168,13 @@ class TestShownForAccessKeys:
 
 
 LINK_LOGIN_NOTE = (
-    'note: this session is stored unencrypted in ~/.aws/login/cache. A '
+    'Note: this session is stored unencrypted in ~/.aws/login/cache. A '
     'developer preview of the AWS credential daemon (not for production '
     'use) is installed but isn\'t linked for this user. To use it, run: '
     'aws configure credential-daemon link\n'
 )
 LINK_KEYS_NOTE = (
-    "note: the IAM access keys for 'ci' are stored unencrypted in "
+    "Note: the IAM access keys for 'ci' are stored unencrypted in "
     '~/.aws/credentials. A developer preview of the AWS credential daemon '
     '(not for production use) is installed but isn\'t linked for this '
     'user. To use it for new profiles, run: aws configure credential-daemon '
