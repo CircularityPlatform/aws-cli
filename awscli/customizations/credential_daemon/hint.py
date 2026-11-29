@@ -12,17 +12,27 @@ terminal, how to install it when it writes a session to a file, and
 
 ``credential_storage = file`` on the profile, or
 ``AWS_CREDENTIAL_STORAGE = file``, turns it off, and so does a machine that
-``install`` has no release for. Commands that only use credentials, such as
-API calls, never show it.
+``install`` has no release for. If the credential daemon is installed but
+``~/.aws/credential-daemon.sock`` isn't linked to it, the note names
+``aws configure credential-daemon link`` instead. Commands that only use
+credentials, such as API calls, never show it.
 
 This module loads with the commands that show it, so the install command's
 module, which is large, loads only when the check runs.
 """
 
 import logging
+import os
 import sys
 
-from botocore.credential_daemon import NoSocketPath, default_socket_path
+from botocore.credential_daemon import (
+    INSTALL_COMMAND,
+    LINK_COMMAND,
+    NoSocketPath,
+    default_socket_path,
+    own_socket_path,
+    socket_override,
+)
 
 from awscli.customizations.credential_daemon.messages import (
     display_path,
@@ -41,8 +51,6 @@ from awscli.customizations.utils import uni_print
 from awscli.utils import is_stderr_a_tty, is_stdin_a_tty
 
 LOG = logging.getLogger(__name__)
-
-INSTALL_COMMAND = 'aws configure credential-daemon install'
 
 
 def _in_terminal():
@@ -115,12 +123,23 @@ def _install_hint_applies():
 def _print_install_hint(what, for_new_profiles=False):
     # Says it's a developer preview and not for production use, like the
     # notice install prints, but leaves out the docs link to stay one line.
-    available = (
-        'available for new profiles' if for_new_profiles else 'available'
-    )
+    if _only_the_link_is_missing():
+        # For example, credsd runs system-wide at /run/credsd/credsd.sock
+        # but this user has no ~/.aws/credential-daemon.sock: installing
+        # again wouldn't help, and link would.
+        use = 'use it for new profiles' if for_new_profiles else 'use it'
+        offer = (
+            '(not for production use) is installed but isn\'t linked for '
+            f'this user. To {use}, run: {LINK_COMMAND}'
+        )
+    else:
+        available = (
+            'available for new profiles' if for_new_profiles else 'available'
+        )
+        offer = f'is {available} (not for production use): {INSTALL_COMMAND}'
     uni_print(
         f'note: {what}. A developer preview of the AWS credential daemon '
-        f'is {available} (not for production use): {INSTALL_COMMAND}\n',
+        f'{offer}\n',
         sys.stderr,
     )
 
@@ -134,3 +153,21 @@ def _credential_daemon_is_installed():
     # A link to nothing is what an uninstall leaves for other users, or a
     # container that mounts ~/.aws but not the socket.
     return socket_path_present(path)
+
+
+def _only_the_link_is_missing():
+    """Whether the credential daemon's own socket is there, which
+    ``aws configure credential-daemon link`` links to, while the socket
+    the CLI would dial isn't (``_credential_daemon_is_installed``).
+
+    Not when AWS_CREDENTIAL_DAEMON_SOCKET is set to an absolute path: it
+    wins over the link, so linking wouldn't help. A relative one counts as
+    unset, as discovery ignores it.
+    """
+    override = socket_override()
+    if override and os.path.isabs(override):
+        return False
+    # Only the path is looked at, as for the home link: nothing is dialed.
+    # For example, a socket file a stopped credential daemon left still
+    # names link, and link then says it isn't running and how to start it.
+    return socket_path_present(own_socket_path())
