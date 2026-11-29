@@ -28,7 +28,6 @@ from botocore.exceptions import (
 
 from awscli.customizations.credential_daemon.client import command_client
 from awscli.customizations.credential_daemon.messages import (
-    WITHOUT_DAEMON_FLAG_HINT,
     check_credential_daemon_ready,
     profile_subject,
     quoted_names,
@@ -89,31 +88,27 @@ class CredentialDaemonCommandSupport:
         if stores_in_credential_daemon(self._session, profile_name):
             self.check_ready(profile_or_default(profile_name))
 
-    def check_ready(self, profile_name=None, flag=False):
+    def check_ready(self, profile_name=None):
         """Fail now, before the command asks anything or holds anything, if
         the credential daemon isn't there (``check_credential_daemon_ready``).
 
         Where it doesn't run, such as Windows, the refusal names
         ``profile_name``, the profile that uses it, and how to use files
-        for it: without --credential-storage daemon if ``flag`` chose it.
+        for it.
         """
         if not credential_daemon_runs_here():
-            raise self.unavailable_here(profile_name, flag)
+            raise self.unavailable_here(profile_name)
         check_credential_daemon_ready(self.client())
 
-    def unavailable_here(self, profile_name=None, flag=False):
+    def unavailable_here(self, profile_name=None):
         """The ``ConfigurationError`` for a command that would use the
         credential daemon where it doesn't run, such as Windows.
 
         The hint names every setting that would refuse the next run too:
-        credential_daemon if the profile names a credential, even when
-        --credential-storage daemon (``flag``) chose it, and
+        credential_daemon if the profile names a credential, and
         credential_storage or AWS_CREDENTIAL_STORAGE if it says daemon.
-        Else ``flag`` says to run without the option.
         """
         if profile_name is None:
-            if flag:
-                return unavailable_here_error(None, WITHOUT_DAEMON_FLAG_HINT)
             return unavailable_here_error()
         subject = profile_subject(profile_name)
         config = self.profile_config(profile_name)
@@ -126,8 +121,6 @@ class CredentialDaemonCommandSupport:
                 # profile alone would be refused again.
                 return unavailable_here_error(subject, USE_FILES_HERE_ENV_HINT)
             return unavailable_here_error(subject, USE_FILES_HERE_HINT)
-        if flag:
-            return unavailable_here_error(subject, WITHOUT_DAEMON_FLAG_HINT)
         return unavailable_here_error(
             subject, use_files_hint(from_env=source is DecisionSource.ENV)
         )

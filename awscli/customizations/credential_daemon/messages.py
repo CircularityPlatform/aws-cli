@@ -42,12 +42,6 @@ DAEMON_UNAVAILABLE_ERRORS = (
     CredentialDaemonUntrustedSocketError,
     CredentialDaemonUnsupportedPlatformError,
 )
-# How to use files where the credential daemon doesn't run, for a command
-# run with --credential-storage daemon.
-WITHOUT_DAEMON_FLAG_HINT = (
-    'To use files on this machine, run the command again without '
-    '--credential-storage daemon.'
-)
 
 
 def daemon_down_message(error):
@@ -114,8 +108,7 @@ def unavailable_here_error(subject=None, way_out=None):
     Windows, for ``subject`` (such as ``profile_subject``), which uses it.
 
     ``way_out`` says how to use files instead: ``USE_FILES_HERE_HINT`` for
-    a profile with credential_daemon, ``WITHOUT_DAEMON_FLAG_HINT`` for
-    --credential-storage daemon, or ``use_files_hint`` for
+    a profile with credential_daemon, or ``use_files_hint`` for
     credential_storage = daemon. The command stops before anything
     changes: nothing goes to files instead.
     """
@@ -220,22 +213,19 @@ def copy_not_cleared_message(subject, where, error, name, hint=''):
     )
 
 
-def use_files_hint(flag=False, from_env=False):
+def use_files_hint(from_env=False):
     """How to use files instead, naming only what works for the command.
 
-    ``--credential-storage file`` if the command has it (``flag``).
     ``AWS_CREDENTIAL_STORAGE=file`` when that variable chose the credential
     daemon (``from_env``), since it wins over the profile; else
     ``credential_storage = file`` in the profile.
     """
-    ways = []
-    if flag:
-        ways.append('run the command again with --credential-storage file')
-    if not from_env:
-        ways.append('set credential_storage = file in the profile')
-    elif not flag:
-        ways.append('run the command again with AWS_CREDENTIAL_STORAGE=file')
-    return f'To use files for it, {", or ".join(ways)}.'
+    if from_env:
+        return (
+            'To use files for it, run the command again with '
+            'AWS_CREDENTIAL_STORAGE=file.'
+        )
+    return 'To use files for it, set credential_storage = file in the profile.'
 
 
 def run_hint_start(error):

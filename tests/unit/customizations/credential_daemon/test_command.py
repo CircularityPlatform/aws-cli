@@ -213,15 +213,6 @@ class TestWhereTheCredentialDaemonDoesntRun:
             'command again with AWS_CREDENTIAL_STORAGE=file.'
         )
 
-    def test_the_storage_option_says_daemon(self):
-        support = self.support({'dev': {}})
-        assert self.refusal(support, 'dev', flag=True) == (
-            "The credential daemon isn't available on this platform, so "
-            "profile 'dev' can't be used here. To use files on this "
-            'machine, run the command again without --credential-storage '
-            'daemon.'
-        )
-
     def test_an_sso_profile_whose_storage_says_daemon(self):
         # Read from the profile, not its sso-session.
         support = self.support(
@@ -234,13 +225,6 @@ class TestWhereTheCredentialDaemonDoesntRun:
             "The credential daemon isn't available on this platform, so "
             "profile 'dev' can't be used here. To use files for it, set "
             'credential_storage = file in the profile.'
-        )
-
-    def test_the_storage_option_on_a_profile_with_credential_daemon(self):
-        # Running without the option would be refused too.
-        support = self.support({'dev': {'credential_daemon': 'keys.dev'}})
-        assert 'remove credential_daemon from the profile' in self.refusal(
-            support, 'dev', flag=True
         )
 
     def test_no_profile(self):
